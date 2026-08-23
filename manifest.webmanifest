@@ -1,0 +1,32 @@
+{
+  "name": "Polyend Synth Field Guide",
+  "short_name": "Synth Guide",
+  "description": "Sound design reference for the Polyend Synth: build orders, patch recipes, modulation routings and MIDI CC maps for all ten engines.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14161C",
+  "theme_color": "#14161C",
+  "categories": ["music", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

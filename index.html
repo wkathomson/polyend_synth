@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polyend Synth · Sound Design Field Guide</title>
+<meta name="description" content="Sound design reference for the Polyend Synth: build orders, patch recipes, modulation routings and MIDI CC maps for all ten engines.">
+<meta name="theme-color" content="#14161C">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Synth Guide">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#14161C;
+  --panel:#1B1E26;
+  --raised:#232733;
+  --line:#2C313C;
+  --line-soft:#22262F;
+  --ink:#E6E8ED;
+  --ink-dim:#9AA1B0;
+  --ink-faint:#6C7382;
+  --accent:#9AA3B2;
+  --accent-ghost:rgba(154,163,178,0.12);
+  --radius:3px;
+  --display:'Archivo','Helvetica Neue',Arial,sans-serif;
+  --body:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;
+  --mono:'IBM Plex Mono','SFMono-Regular',Consolas,monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:15px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom));
+  padding-left:env(safe-area-inset-left);
+  padding-right:env(safe-area-inset-right);
+  overscroll-behavior-y:contain;
+}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px;}
+
+/* ---------- header ---------- */
+header{
+  border-bottom:1px solid var(--line);
+  padding:calc(26px + env(safe-area-inset-top)) 0 20px;
+  margin-bottom:24px;
+}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+  margin:0 0 8px;
+}
+h1{
+  font-family:var(--display);
+  font-variation-settings:'wdth' 115,'wght' 700;
+  font-size:clamp(26px,6vw,40px);
+  line-height:1.02;
+  letter-spacing:-0.01em;
+  text-transform:uppercase;
+  margin:0 0 10px;
+}
+.strap{color:var(--ink-dim);font-size:14px;margin:0;max-width:52ch;}
+
+/* ---------- pad grid ---------- */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:6px;
+  margin-bottom:8px;
+}
+.grid.wide{grid-template-columns:repeat(3,1fr);margin-bottom:30px;}
+@media(max-width:620px){
+  .grid{grid-template-columns:repeat(3,1fr);}
+  .grid.wide{grid-template-columns:repeat(2,1fr);}
+}
+.pad{
+  position:relative;
+  background:var(--raised);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  color:var(--ink-dim);
+  font-family:var(--display);
+  font-variation-settings:'wdth' 108,'wght' 650;
+  font-size:13px;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  padding:15px 8px 13px;
+  cursor:pointer;
+  text-align:center;
+  transition:background .14s ease,color .14s ease,transform .07s ease,border-color .14s ease;
+  overflow:hidden;
+}
+.pad::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--pc);
+  opacity:.34;
+  transition:opacity .14s ease,height .14s ease;
+}
+.pad:hover{color:var(--ink);border-color:#3A404D;}
+.pad:hover::before{opacity:.75;}
+.pad:active{transform:translateY(1px);}
+.pad:focus-visible{outline:2px solid var(--pc);outline-offset:2px;}
+.pad.on{
+  background:var(--raised);
+  color:var(--ink);
+  border-color:var(--pc);
+}
+.pad.on::before{opacity:1;height:3px;}
+.pad .sub{
+  display:block;
+  font-family:var(--mono);
+  font-variation-settings:normal;
+  font-size:8.5px;
+  letter-spacing:0.14em;
+  color:var(--ink-faint);
+  margin-top:5px;
+  font-weight:400;
+}
+.pad.on .sub{color:var(--pc);}
+
+/* ---------- engine head ---------- */
+.enginehead{
+  border-left:3px solid var(--accent);
+  padding:2px 0 2px 16px;
+  margin:0 0 26px;
+}
+h2{
+  font-family:var(--display);
+  font-variation-settings:'wdth' 118,'wght' 750;
+  font-size:clamp(22px,5vw,32px);
+  text-transform:uppercase;
+  letter-spacing:-0.005em;
+  line-height:1.05;
+  margin:0 0 4px;
+}
+.kind{
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin:0 0 10px;
+}
+.character{color:var(--ink-dim);margin:0;font-size:15px;max-width:60ch;}
+
+/* ---------- sections ---------- */
+.sec{margin:0 0 34px;}
+.sechead{
+  display:flex;align-items:baseline;gap:12px;
+  border-bottom:1px solid var(--line);
+  padding-bottom:7px;margin-bottom:16px;
+}
+.sechead h3{
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--ink);
+  margin:0;
+}
+.sechead .count{
+  font-family:var(--mono);
+  font-size:10px;color:var(--ink-faint);letter-spacing:0.1em;
+}
+
+/* ---------- recipes ---------- */
+.recipe{
+  border:1px solid var(--line-soft);
+  border-radius:var(--radius);
+  background:var(--panel);
+  margin-bottom:8px;
+  overflow:hidden;
+}
+.recipe.open{border-color:var(--line);}
+.rtoggle{
+  width:100%;
+  display:flex;align-items:flex-start;gap:12px;
+  background:none;border:0;
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:15px;
+  text-align:left;
+  padding:13px 14px;
+  cursor:pointer;
+}
+.rtoggle:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+.rmark{
+  flex:none;width:11px;height:11px;margin-top:6px;
+  border:1px solid var(--accent);
+  border-radius:50%;
+  transition:background .16s ease;
+}
+.recipe.open .rmark{background:var(--accent);}
+.rname{font-weight:600;display:block;letter-spacing:-0.005em;}
+.rgoal{display:block;color:var(--ink-faint);font-size:13px;line-height:1.5;margin-top:2px;}
+.rbody{
+  padding:0 14px 15px 37px;
+  display:none;
+}
+.recipe.open .rbody{display:block;}
+.rbody ol{margin:4px 0 0;padding-left:18px;}
+.rbody li{margin-bottom:9px;color:var(--ink-dim);font-size:14px;}
+.rbody li::marker{color:var(--accent);font-family:var(--mono);font-size:12px;}
+.rbody b{color:var(--ink);font-weight:600;}
+
+/* ---------- build order ---------- */
+.firstmove{
+  font-family:var(--mono);font-size:12px;line-height:1.6;
+  color:var(--ink-dim);
+  border-left:2px solid var(--accent);
+  padding:3px 0 3px 13px;margin:0 0 20px;
+}
+.firstmove span{color:var(--accent);letter-spacing:0.14em;text-transform:uppercase;font-size:9.5px;display:block;margin-bottom:2px;}
+.bstep{display:flex;gap:14px;padding-bottom:16px;}
+.bstep:last-child{padding-bottom:0;}
+.bnum{
+  flex:none;width:20px;padding-top:2px;
+  font-family:var(--mono);font-size:11px;letter-spacing:0.04em;
+  color:var(--accent);opacity:.8;
+}
+.btext{font-size:14px;color:var(--ink-dim);line-height:1.58;}
+.btext b{color:var(--ink);font-weight:600;display:block;margin-bottom:2px;font-size:14.5px;letter-spacing:-0.005em;}
+.btext i{font-style:normal;font-family:var(--mono);font-size:12.5px;color:var(--ink);}
+
+/* ---------- midi cc ---------- */
+.ccgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 22px;}
+@media(max-width:560px){.ccgrid{grid-template-columns:1fr;}}
+.ccrow{
+  display:flex;gap:10px;align-items:baseline;
+  padding:6px 0;border-bottom:1px solid var(--line-soft);
+  font-size:13.5px;
+}
+.ccnum{
+  flex:none;width:42px;
+  font-family:var(--mono);font-size:12px;color:var(--accent);
+}
+.ccname{color:var(--ink-dim);line-height:1.45;}
+.ccbi{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink-faint);}
+.ccsub{
+  grid-column:1/-1;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--ink-faint);margin:16px 0 4px;
+}
+.ccsub:first-child{margin-top:0;}
+.cclegend{
+  font-family:var(--mono);font-size:11px;color:var(--ink-faint);
+  margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line-soft);
+}
+
+/* ---------- param table ---------- */
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th{
+  font-family:var(--mono);
+  font-size:9.5px;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--ink-faint);font-weight:500;
+  text-align:left;padding:0 12px 8px 0;
+  border-bottom:1px solid var(--line-soft);
+}
+td{
+  padding:10px 12px 10px 0;
+  border-bottom:1px solid var(--line-soft);
+  vertical-align:top;color:var(--ink-dim);line-height:1.5;
+}
+td:first-child{
+  font-family:var(--mono);font-size:12.5px;color:var(--ink);
+  white-space:nowrap;padding-right:18px;
+}
+tr:last-child td{border-bottom:0;}
+@media(max-width:560px){
+  td:first-child{white-space:normal;}
+  table{font-size:13px;}
+}
+
+/* ---------- mod block ---------- */
+.modgrid{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+@media(max-width:620px){.modgrid{grid-template-columns:1fr;}}
+.modcol{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:13px 15px;}
+.modcol h4{
+  font-family:var(--mono);font-size:9.5px;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--accent);margin:0 0 9px;font-weight:600;
+}
+.chips{display:flex;flex-wrap:wrap;gap:5px;}
+.chip{
+  font-family:var(--mono);font-size:11.5px;
+  background:var(--raised);border:1px solid var(--line);
+  border-radius:2px;padding:3px 7px;color:var(--ink-dim);
+}
+.chip.grp{color:var(--ink);border-color:var(--accent);background:var(--accent-ghost);}
+.slots{
+  font-family:var(--mono);font-size:12px;color:var(--ink-dim);
+  margin-top:12px;padding-top:11px;border-top:1px solid var(--line-soft);
+}
+.slots b{color:var(--ink);}
+
+/* ---------- watch ---------- */
+.watch{
+  background:var(--panel);
+  border:1px solid var(--line-soft);
+  border-left:2px solid var(--accent);
+  border-radius:var(--radius);
+  padding:13px 16px;
+  font-size:14px;color:var(--ink-dim);
+}
+.watch p{margin:0 0 9px;}
+.watch p:last-child{margin:0;}
+.watch b{color:var(--ink);font-weight:600;}
+
+/* ---------- notes ---------- */
+textarea{
+  width:100%;min-height:150px;resize:vertical;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  color:var(--ink);
+  font-family:var(--mono);font-size:13px;line-height:1.65;
+  padding:13px 14px;
+}
+textarea:focus{outline:none;border-color:var(--accent);}
+textarea::placeholder{color:var(--ink-faint);}
+.notefoot{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:8px;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-faint);
+}
+.notefoot button{
+  background:none;border:1px solid var(--line);border-radius:2px;
+  color:var(--ink-faint);font-family:var(--mono);font-size:10px;
+  letter-spacing:0.1em;text-transform:uppercase;padding:4px 9px;cursor:pointer;
+}
+.notefoot button:hover{color:var(--ink);border-color:var(--ink-faint);}
+.saveflag{color:var(--accent);opacity:0;transition:opacity .3s ease;}
+.saveflag.show{opacity:1;}
+
+/* ---------- prose (cross-engine) ---------- */
+.prose h4{
+  font-family:var(--display);
+  font-variation-settings:'wdth' 110,'wght' 700;
+  font-size:16px;text-transform:uppercase;letter-spacing:0.02em;
+  margin:26px 0 7px;color:var(--ink);
+}
+.prose h4:first-child{margin-top:0;}
+.prose p{margin:0 0 11px;color:var(--ink-dim);font-size:14.5px;}
+.prose ul{margin:0 0 11px;padding-left:18px;}
+.prose li{color:var(--ink-dim);font-size:14.5px;margin-bottom:7px;}
+.prose li::marker{color:var(--accent);}
+.prose b{color:var(--ink);font-weight:600;}
+.prose code{
+  font-family:var(--mono);font-size:12.5px;
+  background:var(--raised);padding:1px 5px;border-radius:2px;color:var(--ink);
+}
+
+/* ---------- matrix map ---------- */
+.maptable td:nth-child(2),.maptable td:nth-child(3){
+  font-family:var(--mono);font-size:12px;color:var(--ink);white-space:nowrap;
+}
+.maptable td:last-child{font-size:13px;}
+
+footer{
+  border-top:1px solid var(--line);
+  margin-top:44px;padding-top:18px;
+  font-size:12.5px;color:var(--ink-faint);line-height:1.6;
+}
+footer b{color:var(--ink-dim);}
+
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">Sound design reference · firmware 2.x</p>
+  <h1>Polyend Synth<br>Field Guide</h1>
+  <p class="strap">Recipes first, parameters second. Ten engines, their modulation routings, and the tricks that make each one sound like itself.</p>
+</header>
+
+<nav>
+  <div class="grid" id="padgrid"></div>
+  <div class="grid wide" id="padgrid2"></div>
+</nav>
+
+<main id="content" aria-live="polite"></main>
+
+<footer>
+  <p><b>On accuracy.</b> Engine descriptions and the modulation map are compiled from Polyend's manual and firmware notes, plus a community-built matrix overview. Parameter names shift between firmware revisions – trust the device over this page where they disagree.</p>
+  <p><b>Known issue.</b> Mod slots targeting envelope destinations (Env Amp S, Env Filter S/D, Env Aux S) were reported as non-functional on several engines in 2025. Test before building a patch that depends on them.</p>
+</footer>
+
+</div>
+
+<script>
+const ENGINES = [
+{
+  id:'ACD', name:'ACD', kind:'Virtual analogue · mono classics', colour:'#E5484D',
+  cc:[[20,'Saw mix'],[21,'Square mix'],[22,'Sub mix'],[23,'Noise',1],[24,'Pulse width'],[25,'Pulse width LFO',1],[26,'Pulse width envelope'],[27,'Pitch LFO']],
+  first:'Decide whether this is an acid patch or not. Resonance settles it, and almost nothing after that decision is reversible.',
+  build:[
+    ['Waveform and sub','ACD has a narrow range, so the source choice is a large share of the result. Saw for acid and leads, square for hollow basses, sub for weight. Get this right and the rest is refinement.'],
+    ['Cutoff with resonance at zero','Find the raw tone before adding character. If it does not sound good with the resonance flat, resonance will only disguise the problem.'],
+    ['Resonance','The genre switch. Below roughly 40% you have a vintage mono synth; above 60% you have committed to acid. Set it now because the filter envelope settings that follow depend entirely on where it sits.'],
+    ['Filter envelope decay and amount','The single most consequential pair of controls on this engine. Decay sets the groove – <i>150–300ms</i> for classic acid, longer for sweeps. Amount sets how far the filter travels.'],
+    ['Amp envelope','Usually short. ACD\'s identity is percussive, and long amp envelopes blur the filter movement you just built.'],
+    ['Glide','Turns a sequence of notes into a single moving line. <i>20–40ms</i> for basses, more for slurred acid. This is phrasing, not tone – but it changes the patch more than most tone controls would.'],
+    ['LFO, last','The only free routing you have. A shallow amount to cutoff, slow and free-running. Add it after everything else works, and only enough to stop repetition.']
+  ],
+  character:'SH-101 and TB-303 in one engine, but it will play polyphonically – which is the point of having it here rather than on a Tracker. The narrowest engine on the box and the fastest to a usable sound.',
+  recipes:[
+    {name:'Acid line with a moving floor', goal:'303 character that survives sixteen bars without fatiguing', steps:[
+      'Saw oscillator, resonance around 70%, filter envelope decay short – <b>150–300ms</b> – with a high envelope amount. That is the whole 303 sound.',
+      'Set <b>glide</b> so overlapping notes slur. Without slide the line reads as a sequence of notes rather than a single moving voice.',
+      'Route the <b>LFO to filter cutoff at very low depth</b>, slow and free-running. This is the only free routing ACD gives you and it is what stops the loop sounding identical every pass.',
+      'Use velocity for accent rather than programming cutoff changes. Let the playing do it.',
+      'If it still feels static, the problem is the pattern, not the patch.'
+    ]},
+    {name:'Polyphonic 101 pad', goal:'The thing ACD can do that the original hardware could not', steps:[
+      'Saw plus sub, cutoff mid, resonance low – resonance is what makes it read as acid, so back it off.',
+      'Amp attack <b>200–400ms</b>, long release.',
+      'LFO to <b>pulse width</b>, slow and shallow. On ACD this is your only width movement, so spend it carefully.',
+      'Keep the filter envelope small. A big filter sweep on a poly pad sounds like a preset.',
+      'Send to the MOD effect set to slow chorus rather than adding more internal modulation.'
+    ]},
+    {name:'Rubber sub', goal:'Foundation bass that leaves room for everything else', steps:[
+      'Simplest waveform available, filter low, resonance at zero.',
+      'Short glide – <b>20–40ms</b> – so note changes are a slide rather than a click.',
+      'Turn the LFO off entirely. Movement in a sub register just sounds like tuning problems.',
+      'ACD alone is too clean for an attack. Layer a second part – PMD strike or DIRT – for the first 40ms and let ACD carry the body.'
+    ]}
+  ],
+  params:[
+    ['Oscillator','Vintage mono waveforms, with sub. The character is in the filter, not the oscillator.'],
+    ['Pulse width','Adjustable, and one of only two things the fixed LFO can reach.'],
+    ['Glide','Essential for acid. Sets slide time between overlapping notes.'],
+    ['Filter','Classic low-pass. Resonance is the acid control – high resonance plus short envelope decay is the entire genre.'],
+    ['Envelope','Filter envelope decay is the most consequential single control on this engine.']
+  ],
+  mod:{fixed:true, note:'ACD has no modulation matrix. Routings are fixed.', dest:['LFO → Pitch','LFO → Pulse width','LFO → Filter cutoff','Env → Pulse width'], src:[]},
+  watch:'<p><b>No mod matrix.</b> If a patch needs routing freedom, this is the wrong engine – move to VAP, which covers similar ground with six free slots.</p><p><b>Resonance is a genre switch.</b> Above roughly 60% you are committed to acid regardless of what else you do.</p>'
+},
+{
+  id:'FAT', name:'FAT', kind:'Virtual analogue · three oscillators', colour:'#F76B15',
+  cc:[[20,'Timbre'],[21,'Noise'],[23,'Brightness',1],[24,'Fatness LFO'],[27,'Fatness']],
+  first:'Set Fatness before you judge anything else. It changes perceived tuning, level and stereo width all at once, so every judgement made before it is provisional.',
+  build:[
+    ['Fatness','Not a finishing control. The detune spread across three oscillators changes how loud, how wide and how in-tune the patch sounds, so set it first and adjust everything else around it.'],
+    ['Ladder filter cutoff','FAT\'s filter is warmer and more compressed than the ones in VAP – it will eat brightness you thought you had. Open it further than feels right, then trim.'],
+    ['Filter envelope','Keep it moderate. Three detuned oscillators already supply harmonic complexity, so a large filter sweep on top reads as excess rather than movement.'],
+    ['Amp envelope','Short for basses and stabs, long for pads. FAT holds up well at both extremes.'],
+    ['Check it in mono','Do this before you commit. High Fatness sounds enormous soloed in stereo and can thin out badly in mono. If it collapses, reduce the spread rather than compensating elsewhere.'],
+    ['Macros','With no modulation matrix, C1–C3 are your entire expressive routing. Assign cutoff and Fatness to one knob so a single move takes the patch from tight to enormous.'],
+    ['Effects last','The fixed LFO routings are limited, so movement often has to come from the MOD effect rather than from inside the engine.']
+  ],
+  character:'Three oscillators and a vintage ladder filter, built for bass and leads. The <b>Fatness</b> control is the engine – it sets the detune spread across the three oscillators and is the only thing that makes FAT sound unlike VAP.',
+  recipes:[
+    {name:'Unison bass that stays mono-compatible', goal:'Weight without phase cancellation on a club system', steps:[
+      'Fatness <b>moderate, not maximum</b>. Maximum spread is where mono compatibility dies.',
+      'Ladder filter, cutoff low to mid, minimal resonance.',
+      'Fast amp attack, medium decay. Bass envelopes want to be shorter than they feel.',
+      'Keep the LFO-to-Fatness routing extremely shallow, or turn it off. Movement in the low register reads as drift, not width.',
+      'Check it in mono before committing. If it thins out, pull Fatness down and add weight with a sub layer on another part instead.'
+    ]},
+    {name:'Drifting supersaw', goal:'A lead that breathes rather than sitting still', steps:[
+      'Fatness high. Three detuned saws is the whole sound.',
+      'The fixed <b>LFO to Fatness</b> routing at very low depth, slow rate. The spread widens and narrows a few cents – the single most valuable thing FAT offers.',
+      'The fixed <b>LFO to cutoff</b> is on the same LFO, so those two movements are locked together. Accept it, or use it: a widening spread and an opening filter arriving at once reads as a swell.',
+      'Layer a VAP part detuned by five cents and panned opposite if you want genuine independence.'
+    ]},
+    {name:'Chord stab', goal:'Percussive weight from a poly engine', steps:[
+      'Short amp decay – <b>under 400ms</b> – with a strong filter envelope on the same timescale.',
+      'Fatness mid. Full spread blurs the transient.',
+      'Assign a <b>macro to cutoff and Fatness together</b> so one knob takes the stab from tight to enormous. With no mod matrix here, the macros are your only expressive routing.',
+      'Short plate reverb rather than a long tail.'
+    ]}
+  ],
+  params:[
+    ['Oscillators','Three, detuned. Count and spread are what separate this from VAP.'],
+    ['Fatness','Detune spread across the three oscillators. The engine\'s signature control.'],
+    ['Filter','Vintage ladder. Warmer and more compressed than the OB-style filters in VAP.'],
+    ['Macros','With no matrix, C1–C3 are the only way to build hands-on movement.']
+  ],
+  mod:{fixed:true, note:'FAT has no modulation matrix. Routings are fixed and share one LFO.', dest:['LFO → Fatness','LFO → Filter cutoff'], src:[]},
+  watch:'<p><b>Both fixed routings share one LFO.</b> Fatness and cutoff will always move in lockstep. Design around it rather than fighting it.</p><p><b>Maximum Fatness is a trap.</b> It sounds enormous soloed and disappears in a mix.</p>'
+},
+{
+  id:'VAP', name:'VAP', kind:'Virtual analogue · dual oscillator', colour:'#F5C518', full:'Prophet and OB-8 territory',
+  cc:[[20,'Mix',1],[21,'Pulse width 1',1],[22,'Shape 1'],[23,'Noise'],[25,'Tune 1',1],[26,'Detune'],[27,'Shape 2'],[28,'Pulse width 2',1],[30,'Tune 2',1],[31,'Finetune',1]],
+  first:'Choose the filter model before the oscillators. Ladder, OB12 and OB24 change this patch more than any oscillator decision will.',
+  build:[
+    ['Filter model','Ladder is warm and compressed, OB24 is glassier and more open, OB12 is gentler at the slope. Audition all three on a held saw chord before going further – the same patch through each is effectively three patches.'],
+    ['Oscillator 1 alone','Mute or minimise oscillator 2. Set the shape morph and listen to one voice properly. Most muddy VAP patches are two badly-set oscillators covering for each other.'],
+    ['Oscillator 2 and detune','Bring it in and set its shape. Small detune for width, larger for chorus. Remember fine tune applies to the oscillator <i>mix</i>, not per oscillator.'],
+    ['Amp envelope','Decides what instrument this is. Attack under <i>5ms</i> reads as plucked, <i>20–80ms</i> as bowed or blown, longer as a pad.'],
+    ['Filter envelope, shorter than the amp envelope','Acoustic sounds lose brightness before they lose volume. A filter decay shorter than the amp decay is the most reliable single trick for making a synth patch sound played rather than triggered.'],
+    ['Matrix slots, in priority order','One drift pair – LFO1 to Osc1 pitch, LFO2 to Osc2 pitch, a few cents, opposite signs. Then one cutoff pair – an LFO and an envelope on the same destination with opposing amounts. That is four of six slots and it is where most of the sophistication comes from.'],
+    ['Sync and noise, if needed','Sync is a lead device, not a pad ingredient. Noise as a matrix destination with a short envelope makes a convincing breath or bow transient – a small amount goes a long way.'],
+    ['Subtract','Turn each routing off in turn. If removing it does not make the patch worse, delete it and free the slot.']
+  ],
+  character:'The most flexible virtual analogue engine on the box: two morphing oscillators, PWM, sync, and three filter flavours – a 24dB ladder plus OB12 and OB24. Six mod slots and fourteen destinations make it the right place to learn the matrix.',
+  recipes:[
+    {name:'Two hands on the filter', goal:'A pad where the filter behaves differently at onset than at sustain', steps:[
+      'Osc 1 saw. Osc 2 saw morphed slightly toward square. Small detune.',
+      'Slot 1: <b>LFO1 → Filter cutoff, +8</b>. Set LFO1 free-running at roughly 0.08 Hz, well below one cycle per bar.',
+      'Slot 2: <b>Env Aux → Filter cutoff, −12</b>, with a slow attack. The two now fight: the envelope closes the filter as the note establishes, the LFO reopens it slowly.',
+      'Slot 3: <b>LFO2 → Osc1 PW, +6</b>. Slot 4: <b>LFO2 → Osc2 PW, −6</b>. Same source, opposite signs, so the two pulse widths counter-phase.',
+      'Ladder filter for warmth, OB24 for glass. Try both before deciding – it changes the patch more than the oscillators do.'
+    ]},
+    {name:'Analogue drift', goal:'Instability that never resolves, on a synth with no random source', steps:[
+      'Slot 1: <b>LFO1 → Osc1 Pitch, +2</b>. Slot 2: <b>LFO2 → Osc2 Pitch, −2</b>. A few cents at most.',
+      'Set both LFOs <b>free-running at unrelated slow rates</b> – say 0.07 Hz and 0.11 Hz. Non-integer relationships mean the beating never repeats.',
+      'Note that fine tune on this engine applies to the oscillator <b>mix</b>, not per oscillator. Per-oscillator offsets have to come from the matrix.',
+      'This is the closest the Synth gets to analogue drift. It works on every matrix-equipped engine – learn it here, use it everywhere.'
+    ]},
+    {name:'Sync lead', goal:'The classic hard-sync sweep, under your hand', steps:[
+      'Enable sync. Osc 2 becomes the sweeping voice.',
+      'Slot 1: <b>Env Filter → Osc2 Pitch</b>, high amount, medium decay. That is the sweep.',
+      'Assign a <b>macro to Osc2 Pitch</b> as well so you can drive the same destination live.',
+      'Keep the filter fairly open – sync is a harmonic effect and a closed filter throws away what you just made.'
+    ]}
+  ],
+  params:[
+    ['Osc shape','Morphs triangle → saw → square. In the square position pulse width becomes available.'],
+    ['Tuning','Seven octaves per oscillator in semitone steps. Fine tune applies to the oscillator mix.'],
+    ['Detune / Sync','Detune for width, sync for the classic sweeping lead.'],
+    ['Filter','24dB ladder (Moog-flavoured), plus OB12 and OB24 (Oberheim-flavoured). All low-pass.'],
+    ['Noise','A matrix destination – modulating noise level with an envelope makes a convincing breath or bow transient.']
+  ],
+  mod:{fixed:false, slots:6, count:14,
+    src:['Env Amp','Env Filter','Env Aux','LFO 1','LFO 2'],
+    destGroups:[['Osc 1','PW · Pitch · Shape'],['Osc 2','PW · Pitch · Shape'],['Mix','Osc Mix · Noise'],['Out','Filter Cutoff · Volume']]},
+  watch:'<p><b>Fine tune is on the mix.</b> Not per oscillator – catches people out constantly. Use matrix pitch offsets instead.</p><p><b>Six slots go fast.</b> Two on drift, two on counter-phase PWM and you have two left. Decide what the patch is about before you start routing.</p>'
+},
+{
+  id:'WAVS', name:'WAVS', kind:'Wavetable · dual oscillator morph', colour:'#8FD14F',
+  cc:[[20,'Mix',1],[21,'Warp 1',1],[22,'Position 1'],[25,'Tune 1',1],[26,'Finetune',1],[27,'Position 2'],[28,'Warp 2',1],[29,'Noise'],[30,'Tune 2',1],[31,'Detune']],
+  first:'Scan Position by hand across the full range on both wavetables with all modulation off. You cannot design with a table whose contents you have not heard.',
+  build:[
+    ['Audition both wavetables manually','Sweep Position slowly from one end to the other on each oscillator, modulation off. Wavetables are not uniform – some have three useful frames and forty dull ones. Most disappointing WAVS patches are the wrong table, not the wrong settings.'],
+    ['Note the useful zones','Mark roughly where each table gets interesting. Your Position modulation should travel <i>within</i> that zone rather than across the whole range.'],
+    ['Osc Mix near centre','Both oscillators audible, so the relationship between them is what you hear. If one dominates you have effectively got a single-oscillator wavetable synth.'],
+    ['Warp by hand, static','Warp is not linear and much of its range is unusable on some tables. Find the region that sounds like an instrument before you route anything to it.'],
+    ['Amp envelope','As always, this decides the instrument category. WAVS handles slow attacks particularly well because the tables carry their own internal detail.'],
+    ['Filter, lightly or not at all','Wavetables already contain their own brightness contour. A heavy filter on WAVS often just throws away the harmonic content you selected the table for.'],
+    ['Position modulation first','The counter-scan – one source to both oscillators\' Position with opposite signs – is the highest-value routing on this engine. Do this before anything else.'],
+    ['Warp modulation second','An envelope to Warp gives a harmonically rich attack and a plain sustain. That asymmetry is what makes it read as acoustic.']
+  ],
+  character:'Two wavetable oscillators that morph and warp independently. <b>Position</b> scans through the table, <b>Warp</b> distorts the phase of what it finds there. Because both oscillators have both controls, this is the best engine on the box for movement that is not a filter sweep.',
+  recipes:[
+    {name:'Counter-scan pad', goal:'The single best trick on this engine', steps:[
+      'Slot 1: <b>LFO1 → Osc1 Position, +10</b>.',
+      'Slot 2: <b>LFO1 → Osc2 Position, −10</b>. Same source, opposite sign.',
+      'The two wavetables now walk away from each other and back. The harmonic relationship between them changes constantly, which no single-oscillator wavetable sweep can do.',
+      'Set Osc Mix near centre so both are audible. Slow, free-running LFO rate.',
+      'Once this is working, add nothing else to the oscillators. This is a finished idea on its own.'
+    ]},
+    {name:'Warp as an instrument, not an effect', goal:'An attack that sounds played rather than triggered', steps:[
+      'Slot 1: <b>Env Aux → Osc1 Warp</b>, positive, with a short-to-medium attack and a decay back to zero.',
+      'The result: the attack transient is harmonically rich, the sustain is plain. That asymmetry is what acoustic instruments do and synths usually do not.',
+      'Keep the amount modest. Warp at high depth stops being timbre and becomes a sound effect.',
+      'Pair with a fast filter envelope on the same timescale so brightness and harmonic content decay together.'
+    ]},
+    {name:'Three timescales', goal:'A texture that is different at bar 1, bar 4 and bar 8', steps:[
+      '<b>Slow</b> – LFO1 at 0.05 Hz → Osc Mix. The balance between the two tables shifts across the whole passage.',
+      '<b>Medium</b> – LFO2, tempo-synced to a long division → Osc1 Position, small depth.',
+      '<b>Fast</b> – Env Filter → Filter cutoff, short decay. Per-note articulation.',
+      'Three modulations on three different clocks. This is most of what "evolving" actually means.'
+    ]}
+  ],
+  params:[
+    ['Position','Scans through the wavetable. Per oscillator, and a matrix destination on both.'],
+    ['Warp','Phase distortion applied to the scanned waveform. Per oscillator.'],
+    ['Osc Mix','Balance between the two wavetable oscillators. A destination – modulate it.'],
+    ['Noise','Available as a destination. Useful for transient shaping.'],
+    ['Filter','Standard multi-mode section after the oscillators.']
+  ],
+  mod:{fixed:false, slots:6, count:14,
+    src:['Env Amp','Env Filter','Env Aux','LFO 1','LFO 2'],
+    destGroups:[['Osc 1','Pitch · Position · Warp'],['Osc 2','Pitch · Position · Warp'],['Mix','Osc Mix · Noise'],['Out','Filter Cutoff · Volume']]},
+  watch:'<p><b>Position mod depth is deceptive.</b> A small amount can cross several wavetable frames and change the sound completely. Start at ±5 and work up.</p><p><b>Fast Position modulation makes noise, not movement.</b> Above a few Hz you are doing crude FM. Sometimes useful, rarely what you wanted.</p>'
+},
+{
+  id:'WTFM', name:'WTFM', kind:'FM · two operators, wavetable', colour:'#2DD4A7',
+  cc:[[20,'Frequency modulation'],[21,'Feedback 1'],[22,'Shape 1'],[23,'Ratio 1'],[24,'Ratio 2'],[25,'Finetune 2',1],[26,'Finetune 1',1],[27,'Shape 2'],[28,'Feedback 2'],[29,'Feedback 2 to 1']],
+  first:'Set the pitch ratio between the two operators before anything else. It decides tonal versus percussive, and nothing downstream can undo that choice.',
+  build:[
+    ['Operator pitch ratio','Whole-number ratios give harmonic, organ-like and tonal results. Non-integer ratios give bells, metal and percussion. This is the first fork in the road and everything after depends on which side you took.'],
+    ['FM amount, by hand and static','Sweep the index manually before routing anything to it. Learn where the sound goes from clean to buzzing to noise on this particular ratio – the useful window is narrower than on a sine-operator FM synth because the operators are already harmonically loaded.'],
+    ['Operator Shape, both','Shape sets the wavetable position of each operator, which is the raw material feeding the FM. Sweep both by hand. Changing Shape changes everything downstream, so explore it before committing to an FM amount.'],
+    ['Feedback, a touch','Adds noise-like complexity rather than more sidebands. A small amount adds life; a moderate amount is the fastest route to unusable noise on this engine. Stop early.'],
+    ['Amp envelope, then FM envelope shorter','The FM index should collapse faster than the note decays. That gives a metallic attack and a clean tail, which is the sound FM is best at.'],
+    ['Filter last, for taming only','FM already gives you full control over brightness. Use the filter to remove what you do not want, not to shape what you do.'],
+    ['Prefer Shape modulation over FM modulation','For pads and sustained sounds, a slow LFO to operator Shape gives timbral drift without the pitch instability and obvious synthetic quality of a swept FM index.']
+  ],
+  character:'Two-operator FM where the operators are sweeping wavetables rather than sine waves, driven by a three-stage feedback system. Fewer operators than a DX7 but each one is far more harmonically loaded, so it gets metallic much faster.',
+  recipes:[
+    {name:'Bell that decays properly', goal:'Metallic attack, clean tail', steps:[
+      'Set an inharmonic pitch ratio between the operators. Harmonic ratios give you organs; inharmonic gives you bells.',
+      'Slot 1: <b>Env Filter → FM, high amount, fast decay</b>. The FM index collapses within the first few hundred milliseconds.',
+      'Amp envelope decay much longer than the FM envelope. The strike is metallic, the ring is pure.',
+      'Keep <b>Feedback low</b>. Feedback in the tail muddies what should be a clean decay.'
+    ]},
+    {name:'Feedback bite', goal:'Grit on the attack without changing the sustain', steps:[
+      'Slot 1: <b>Env Aux → Feedback 1→2</b>, moderate amount, very short decay – <b>under 80ms</b>.',
+      'Feedback 1→2 is more interesting than the FM index for this job: it adds noise-like complexity rather than more sidebands.',
+      'The note now starts dirty and settles clean. Works on basses and plucks alike.',
+      'If it clicks rather than bites, lengthen the decay slightly rather than reducing the amount.'
+    ]},
+    {name:'Sweeping FM pad', goal:'Timbral drift without pitch instability', steps:[
+      'Slot 1: <b>LFO1, slow and free → Osc1 Shape</b>, small depth. Shape sweeps the operator\'s wavetable.',
+      'This changes the harmonic content feeding the FM without touching the index or the ratio – so the timbre drifts and the pitch stays put.',
+      'Slot 2: <b>LFO2 at an unrelated rate → Osc2 Shape</b>, opposite sign.',
+      'Only now add a small amount of Env Aux → FM for note-level articulation.'
+    ]}
+  ],
+  params:[
+    ['Osc Pitch','Ratio between operators. Harmonic ratios are tonal, inharmonic ratios are percussive.'],
+    ['Shape','The wavetable position of each operator. Modulating this is subtler than modulating FM.'],
+    ['Feedback','Per operator, three-stage. Adds noise-like complexity.'],
+    ['Feedback 1→2','Cross-feedback. The most characterful destination in the engine.'],
+    ['FM','The index. Big amounts, big changes – handle with an envelope, not an LFO.']
+  ],
+  mod:{fixed:false, slots:6, count:14,
+    src:['Env Amp','Env Filter','Env Aux','LFO 1','LFO 2'],
+    destGroups:[['Osc 1','Pitch · Shape · Feedback'],['Osc 2','Pitch · Shape · Feedback'],['FM','Feedback 1→2 · FM'],['Out','Filter Cutoff · Volume']]},
+  watch:'<p><b>Operator pitch modulation breaks harmonicity.</b> Tiny amounts for chorusing, large amounts for deliberate inharmonic percussion, nothing in between.</p><p><b>FM depth is not a filter.</b> Resist using it as a general brightness control – that is what the filter is for, and FM sweeps sound obviously synthetic when overused.</p>'
+},
+{
+  id:'PHZ', name:'PHZ', kind:'Phase distortion · X/Y modulated', colour:'#3B9EFF',
+  cc:[[20,'Mix'],[21,'Osc 1 X modulation'],[22,'Shape 1'],[23,'Osc 1 Y modulation'],[24,'Detune'],[25,'Tune 1',1],[26,'Finetune',1],[27,'Shape 2'],[28,'Osc 2 X modulation'],[29,'Osc 2 Y modulation'],[30,'Tune 2',1]],
+  first:'Open the Mod page and route the Aux envelope and LFOs. Until you do, three of your five modulation sources are sitting idle and the engine will seem lifeless.',
+  build:[
+    ['Patch the sources','Unlike the other engines, PHZ does not pre-patch the Aux envelope or either LFO. Route Env Aux to Osc1 XMod and LFO1 to Osc1 YMod as a starting point, then carry on.'],
+    ['Choose the distortion Shape','Shape selects which phase distortion function is running, and that determines what X and Y actually do. Changing it later invalidates every mod amount you have set, so choose it early and commit.'],
+    ['Sweep XMod by hand, 0 to 1','Full range, slowly, on oscillator 1 with oscillator 2 muted. X is the primary timbral axis. Learn where the useful territory is on this Shape before automating it.'],
+    ['Sweep YMod by hand','The second axis behaves independently of X. On some Shapes it is subtle; on others it transforms the sound. Map it the same way.'],
+    ['Oscillator 2 and Osc Mix','Bring in the second oscillator with its own Shape and X/Y positions. Because the axes are per oscillator, the two voices can occupy genuinely different regions of the distortion space – this is what PHZ offers that nothing else here does.'],
+    ['Envelope to XMod','A fast-decaying envelope into X is the classic CZ signature: bells, electric pianos, plucks. This is the routing that makes the engine sound like itself.'],
+    ['Filter last, lightly','The distortion has already generated the harmonic content. Filter to tame the top end, not to sculpt.'],
+    ['Long releases','Phase distortion tails are among the nicest sounds on this synth. Give them room.']
+  ],
+  character:'A modernised Casio CZ. Two oscillators, each with distortion functions gradually modulated by <b>X</b> and <b>Y</b> parameters ranging 0 to 1. Fifteen destinations – the most on the box – and a genuinely different harmonic character to everything else here.',
+  recipes:[
+    {name:'Patch it first', goal:'The reason your PHZ patch sounds inert', steps:[
+      'The <b>Aux envelope and both LFOs are not pre-patched</b> on this engine. Out of the box they do nothing.',
+      'Go to the Mod page before touching anything else.',
+      'Slot 1: <b>Env Aux → Osc1 XMod</b>. Slot 2: <b>LFO1 → Osc1 YMod</b>, shallow.',
+      'Now the engine is alive and the rest of the controls will respond the way you expect.'
+    ]},
+    {name:'CZ bell and electric piano', goal:'The sound this synthesis method was invented for', steps:[
+      'Slot 1: <b>Env Aux → Osc1 XMod</b>, high amount, fast decay. That decaying phase distortion is the CZ signature.',
+      'Osc Mix weighted toward oscillator 1.',
+      'Slot 2: <b>LFO2, slow → Osc2 YMod</b>, very small. Adds a chorus-like shimmer without a chorus effect.',
+      'Amp envelope with a long release. Phase distortion tails are one of the nicest things on this synth.'
+    ]},
+    {name:'X/Y crossed pad', goal:'Two oscillators that never arrive at the same timbre together', steps:[
+      'Slot 1: <b>Env Aux → Osc1 XMod, positive</b>.',
+      'Slot 2: <b>LFO1 → Osc2 YMod, negative</b>, at a slow free-running rate.',
+      'Slot 3: <b>LFO2 at a different rate → Osc1 YMod</b>, tiny depth.',
+      'Because X and Y are independent axes per oscillator, the two voices trace different paths through the same distortion space. Nothing else on the box does this.'
+    ]}
+  ],
+  params:[
+    ['XMod / YMod','The two modulation axes of the phase distortion function, 0–1. Per oscillator. This is the engine.'],
+    ['Shape','Selects the distortion function. Changes what X and Y actually do.'],
+    ['Osc Mix','Balance between the two oscillators.'],
+    ['Filter','Modelled on classic synth filters, applied after the distortion.']
+  ],
+  mod:{fixed:false, slots:6, count:15,
+    src:['Env Amp','Env Filter','Env Aux','LFO 1','LFO 2'],
+    destGroups:[['Osc 1','Pitch · XMod · YMod · Shape'],['Osc 2','Pitch · XMod · YMod · Shape'],['Mix','Osc Mix'],['Out','Filter Cutoff · Volume']]},
+  watch:'<p><b>Nothing is pre-patched.</b> The Aux envelope and both LFOs sit idle until you route them. Every "PHZ sounds flat" complaint traces back to this.</p><p><b>Shape changes the meaning of X and Y.</b> Switching distortion function after you have dialled in mod amounts will change the result entirely. Pick the shape first.</p>'
+},
+{
+  id:'PMD', name:'PMD', kind:'Physical modelling · exciter and resonator', colour:'#9B7BF7',
+  cc:['Exciter',[20,'Bow level'],[21,'Bow timbre'],[22,'Air level'],[23,'Air flow'],[24,'Air timbre'],[25,'Strike level'],[26,'Strike mallet'],[27,'Strike timbre'],'Resonator',[70,'Form'],[71,'Damping'],[74,'Brightness'],[85,'Position'],[86,'Space'],'Exciter envelope',[75,'Attack'],[72,'Decay'],[76,'Sustain'],[73,'Release']],
+  ccWarn:'PMD does not use the shared filter or amplifier envelope CCs. It reuses <b>CC71</b> for Damping and <b>CC74</b> for Brightness – the same numbers that mean Resonance and Cutoff on every other engine.',
+  first:'Pick one exciter and silence the other two. Bow, Air and Strike behave so differently that blending them before you understand each one individually just produces confusion.',
+  build:[
+    ['One exciter only','Strike for plucked and struck instruments, Bow for sustained and bowed, Air for breath and wind. Each responds to the other controls differently, so learning them separately is faster than learning them mixed.'],
+    ['Position, swept slowly','Where the resonator is excited. This has the largest timbral change per unit of knob travel of anything on the synth – it is the difference between striking a string at the bridge and at the twelfth fret. Sweep it fully before setting anything else.'],
+    ['Damping','How quickly the resonator loses energy. Low damping sustains, high damping chokes. This is your decay control, and it behaves more like a physical property than an envelope.'],
+    ['Brightness','The resonator\'s tone. Works with Damping rather than independently of it – a bright, heavily damped sound is a very different object to a dark, undamped one.'],
+    ['Exciter envelope – only for Bow and Air','It has no effect at all on Strike. On Bow and Air it models pressure building and releasing, so a slow attack gives you a bow settling onto a string. Do not treat it as an amp envelope.'],
+    ['Timbre','Generator-specific and does something different on each exciter. Sweep to learn rather than assuming it is a filter.'],
+    ['Blend a second exciter in, quietly','A little Air under a Bow, or a Strike transient in front of a Bow, reads as a more complete instrument. Keep the second one well below the first.'],
+    ['Three mod slots, spent deliberately','Only Aux envelope and one LFO are available as sources. A shallow LFO to Position buys per-note variation; an envelope to Brightness buys an articulated attack. That is usually the right two.']
+  ],
+  character:'Two halves: an <b>exciter</b> – how the instrument is played, via Bow, Air and Strike generators – and a <b>resonator</b> that shapes the mixed result. Only three mod slots, so every routing decision is load-bearing.',
+  recipes:[
+    {name:'Plucked string', goal:'Something that reads as an instrument rather than a synth', steps:[
+      '<b>Strike</b> generator up, others down or off.',
+      '<b>Position</b> sets where the string is struck. Small changes here produce large timbral changes – it is the most expressive control in the engine.',
+      '<b>Damping</b> mid, <b>Brightness</b> up. Damping controls how quickly the resonator loses energy.',
+      'Note: the <b>Exciter envelope does not affect Strike at all</b>. Do not waste time adjusting it here.',
+      'Slot 1 of 3: <b>LFO → Position</b>, very shallow. Each note is struck a fraction differently.'
+    ]},
+    {name:'Bowed pad', goal:'Continuous excitation rather than a decaying event', steps:[
+      '<b>Bow</b> level up, a little <b>Air</b> mixed in for breath.',
+      'Now the <b>Exciter envelope matters</b> – slow attack gives you the pressure building on the string.',
+      'Damping low so the resonator sustains.',
+      'Slot 1: <b>LFO → Timbre</b>, very shallow, slow. Bow pressure never sits perfectly still on a real instrument.',
+      'Slot 2: <b>Env Aux → Brightness</b>, slow attack. The tone opens as the bow settles.'
+    ]},
+    {name:'Spending three slots', goal:'A routing strategy for the most constrained engine', steps:[
+      'You have <b>three slots</b> and only two sources – the Aux envelope and one LFO. Everything else is static, so choose deliberately.',
+      'Slot 1: <b>LFO → Position</b>, shallow. Buys per-note variation.',
+      'Slot 2: <b>Env Aux → Brightness</b>. Buys an articulated attack.',
+      'Slot 3: <b>LFO → Timbre</b> or <b>Env Aux → Damping</b>. Timbre for continuous instruments, Damping for struck ones.',
+      'If you need more routing than this, the sound probably wants two parts rather than one.'
+    ]}
+  ],
+  params:[
+    ['Bow / Air / Strike','The three exciter generators, mixable. Each has its own Level and Timbre.'],
+    ['Mallet / Airflow','Generator-specific controls. Not universal across the three exciters.'],
+    ['Exciter envelope','Not an amp envelope. Behaves differently per generator and has no effect on Strike.'],
+    ['Position','Where the resonator is excited. Highly sensitive, highly expressive.'],
+    ['Brightness / Damping','Resonator shaping. Damping sets how fast energy dissipates.']
+  ],
+  mod:{fixed:false, slots:3, count:11,
+    src:['Env Aux','LFO'],
+    destGroups:[['Bow','Level · Timbre'],['Air','Level · Timbre'],['Strike','Level · Timbre'],['Resonator','Position · Brightness · Damping · Tune']]},
+  watch:'<p><b>The exciter envelope is not an amp envelope.</b> It does nothing to Strike, and behaves differently on Bow and Air. Treating it as an ADSR wastes an evening.</p><p><b>Three slots, two sources.</b> The tightest budget on the box. PMD rewards static patches with expressive playing rather than heavy modulation.</p>'
+},
+{
+  id:'GRAIN', name:'GRAIN', kind:'Granular · burst and cloud', colour:'#E871C8',
+  cc:[[20,'Position'],[21,'Position spread'],[22,'Time spread'],[23,'Density'],[24,'Grain size'],[25,'Grain shape',1],[26,'Detune spread'],[27,'Pan spread'],[30,'Tune',1],[31,'Finetune',1],[85,'Space'],[86,'Direction',1],[87,'Size spread']],
+  first:'Choose the source sample. On a granular engine the sample is most of the result, and no amount of parameter work rescues a poor one.',
+  build:[
+    ['The sample','Granular synthesis magnifies whatever is already in the file. Rich, slowly-changing material – strings, voices, field recordings, sustained instruments – gives you texture. Sparse or transient-heavy material gives you rhythm. Pick according to which you want.'],
+    ['Mode: Cloud or Burst','These are effectively two different instruments. Cloud generates grains continuously for pads and texture; Burst generates them in cyclic, time-syncable batches for rhythmic work. Decide before touching anything else.'],
+    ['Size and Density together','Treat these as one control rather than two. Small grains at high density sound smooth and continuous; large grains at low density sound stuttering and granular in the audible sense. Everything else you do sits on top of this decision.'],
+    ['Position, by hand','Scan through the sample slowly to find the region worth using. Different parts of a file can be completely different instruments.'],
+    ['Shape','The grain envelope. Sharp shapes click and give rhythmic definition; smooth shapes blend into continuous texture. Match it to what you set in Size and Density.'],
+    ['Amp envelope','Long attack and release for Cloud – <i>1s+</i> on both is not excessive. Short and defined for Burst.'],
+    ['Modulation, less than you think','Granular already contains internal variation. One shallow, very slow LFO to Position is usually the whole modulation budget. Adding more produces mush rather than movement, which is the opposite of how every other engine here behaves.'],
+    ['Consider paraphonic mode','Spreads chord notes across the grain playback rather than stacking voices. It gives you movement for free and costs less polyphony.']
+  ],
+  character:'Takes a WAV file and generates grains from it. <b>Cloud</b> mode produces continuous grains for pads and texture; <b>Burst</b> mode produces cyclic, time-syncable batches for rhythmic work. A paraphonic mode spreads chord notes across the grain playback.',
+  recipes:[
+    {name:'Frozen cloud', goal:'A pad that sounds like a place rather than a note', steps:[
+      'Cloud mode. <b>Size large, Density high, Shape smooth.</b> Small dense grains sound continuous; that is what you want here.',
+      'Position nearly static.',
+      'Slot 1: <b>LFO1 at 0.03–0.1 Hz → Position</b>, tiny depth. The scan crawls. Over two minutes it will have moved somewhere else entirely.',
+      'Long amp attack and release – <b>1s+</b> on both.',
+      'Resist adding a second modulation. Granular already contains internal randomness; layering LFOs on top produces mush.'
+    ]},
+    {name:'Rhythmic burst', goal:'Grains as a percussion source', steps:[
+      'Burst mode, synced to tempo.',
+      '<b>Density</b> now controls how many grains land per burst. This is the rhythmic control.',
+      'Slot 1: <b>Env Filter → Filter cutoff</b>, short decay, so every burst has its own attack.',
+      'Slot 2: <b>LFO2 at a different sync division → Size</b>. Bursts change character across the bar rather than repeating.',
+      'Choose the source sample carefully – a transient-heavy sample gives you rhythm for free.'
+    ]},
+    {name:'Paraphonic chord texture', goal:'Held chords that shimmer without any modulation at all', steps:[
+      'Enable <b>paraphonic mode</b>. Chord notes get spread across the grain playback rather than stacking as separate voices.',
+      'Hold a chord. The spread does the work.',
+      'Turn Position modulation off entirely – the paraphonic spread is already providing the variation.',
+      'This is also the cheapest way to play chords on GRAIN given the eight-voice budget.'
+    ]}
+  ],
+  params:[
+    ['Mode','Cloud for continuous texture, Burst for cyclic and rhythmic batches.'],
+    ['Position','Scan point in the source sample. The primary destination.'],
+    ['Size','Grain length. Interacts with Density to set smoothness.'],
+    ['Density','How many grains. In Burst mode this becomes a rhythmic control.'],
+    ['Shape','Grain envelope. Smooth shapes blend, sharp shapes click.'],
+    ['Paraphonic','Spreads chord notes across grain playback.']
+  ],
+  mod:{fixed:false, slots:6, count:11,
+    src:['Env Amp','Env Filter','Env Aux','LFO 1','LFO 2'],
+    destGroups:[['Grains','Position · Size · Shape · Density'],['Pitch','Osc Pitch'],['Out','Filter Cutoff · Volume']]},
+  watch:'<p><b>Size × Density is the smoothness control.</b> Small and dense reads as continuous; large and sparse reads as stuttering. Set these two together before touching anything else.</p><p><b>Granular is already random.</b> Heavy LFO modulation on top of grain generation produces noise rather than movement. This engine wants less modulation than the others, not more.</p>'
+},
+{
+  id:'DWA', name:'DWA', kind:'Sample-based · two layers', colour:'#C4A582', badge:'Added in FW 1.3',
+  ccNote:'DWA is not yet covered by the published CC dataset. The shared filter and envelope CCs listed in the MIDI CC section should still apply – map the engine-specific parameters by hand, or use MIDI learn on your sequencer and note the results below.',
+  first:'Build layer 1 completely before loading layer 2. This is a synthesis engine that happens to use samples, and the loop settings are where the instrument is actually made.',
+  build:[
+    ['Layer 1 only','Load one sample and get it working as a standalone instrument. Two half-finished layers sound worse than one finished one.'],
+    ['Playback direction and loop mode','Forward or reverse, then one-shot, loop, synced loop or ping-pong. One-shot makes it a sampler; the loop modes make it a synth. Reverse playback on a decaying sample gives you a swell for free.'],
+    ['Sample start and end','Crop to the useful part. Everything downstream operates within this window, so getting it wrong wastes the rest of your work.'],
+    ['Loop start and loop width, by hand','The heart of the engine. A wide loop plays a recognisable section of the sample; a very narrow one turns the loop itself into a pitched waveform. Sweep loop width from wide to tiny and listen to it become an oscillator.'],
+    ['Tune','Especially important if you have shrunk the loop into pitch territory, where loop width and perceived pitch become the same thing.'],
+    ['Filter mode','Four options – low-pass, high-pass, band-pass and notch. Notch is the underused one: it is the only mode that does not simply remove energy, and it suits sustained loop material.'],
+    ['Layer 2, for contrast','Load something that differs from layer 1 rather than reinforcing it. A plucked attack against a sustained pad gives you somewhere to travel.'],
+    ['Mix and crossfade','Set the balance, then use crossfade to smooth the seam. An envelope to Mix turns the patch into a note that becomes a different sound as it sustains.'],
+    ['Feedback last, sparingly','Feedback and feedback delay behave as a resonator rather than an effect – short delay times produce pitch. Small amounts only; this is the quickest way to ruin an otherwise good patch.']
+  ],
+  character:'Two independent sample layers with forward and reverse playback, four loop modes, and crossfade between them. Fifteen destinations including loop start, loop width and a feedback path – which makes it far more of a synthesis engine than a sampler.',
+  recipes:[
+    {name:'Micro-loop drone', goal:'Turning any sample into a sustained instrument', steps:[
+      'Loop mode set to <b>loop</b>. Shrink <b>loop width</b> to a very small window – small enough that the loop itself becomes the pitch.',
+      'Tune the layer so the loop lands on a musical pitch.',
+      'Slot 1: <b>LFO1, slow and free → Osc1 Loop S</b>, tiny depth. The loop window crawls through the sample, so the timbre changes while the pitch stays put.',
+      'Set the filter to <b>notch</b> for a phasey character that suits static drones.',
+      'This is the single most productive thing DWA does that no other engine here can.'
+    ]},
+    {name:'Two-layer morph', goal:'A note that starts as one sound and ends as another', steps:[
+      'Load contrasting samples into layer 1 and layer 2 – say a plucked attack and a sustained pad.',
+      'Slot 1: <b>Env Aux, slow attack → Mix</b>. The balance travels from layer 1 to layer 2 over the note.',
+      'Use the <b>crossfade</b> parameter to smooth the seam between them.',
+      'Set slightly different tunings – a few cents apart – so the transition beats rather than switching cleanly.'
+    ]},
+    {name:'Ping-pong texture with feedback', goal:'Sample material as a resonator', steps:[
+      '<b>Ping-pong</b> loop mode, moderate loop width. The playback direction reverses at the loop boundaries.',
+      'Slot 1: <b>LFO2, shallow → Feedback</b>. Slot 2: <b>LFO2 → Feedback Delay</b>, opposite sign.',
+      'Feedback here behaves like a resonator rather than a delay effect – short delay times produce pitched artefacts.',
+      'Keep amounts low. Feedback destinations are the fastest route to unusable noise on this engine.'
+    ]}
+  ],
+  params:[
+    ['Playback','Forward or reverse, per layer.'],
+    ['Loop mode','One-shot, loop, synced loop, ping-pong.'],
+    ['Loop S / Loop W','Loop start and width. Both are matrix destinations – the core of the engine.'],
+    ['Window size','How much of the sample is read. Distinct from loop width.'],
+    ['Mix / Crossfade','Balance and blend between the two layers.'],
+    ['Feedback / Fb Delay','A resonant feedback path. Short delays produce pitch.'],
+    ['Filter','Multi-mode: low-pass, high-pass, band-pass and notch.']
+  ],
+  mod:{fixed:false, slots:6, count:15,
+    src:['Env Amp','Env Filter','Env Aux','LFO 1','LFO 2'],
+    destGroups:[['Osc 1','Loop S · Loop W · Pitch · Direction · Feedback · Fb Delay'],['Osc 2','Loop S · Loop W · Pitch · Direction · Feedback · Fb Delay'],['Out','Mix · Filter Cutoff · Volume']]},
+  watch:'<p><b>Direction is a destination.</b> Modulating it with a square LFO flips playback back and forth – a genuinely unusual effect, and very easy to overdo.</p><p><b>Notch is the underused filter mode.</b> It is the only one of the four that does not simply remove energy, and it suits sustained loop material.</p>'
+},
+{
+  id:'DIRT', name:'DIRT', kind:'Waveshaping · character engine', colour:'#B26B3E', badge:'Added in FW 2.0',
+  ccNote:'DIRT arrived with firmware 2.0 and is not yet in the published CC dataset. The shared filter and envelope CCs should apply; the engine-specific parameters need mapping by hand for now.',
+  first:'Get the raw oscillator right with the shaper backed right off. A waveshaper amplifies whatever you feed it, including the flaws.',
+  build:[
+    ['Oscillator blend and sub, shaper minimal','Set pre-gain low or the shaper to its gentlest mode, then blend between the five base waves and mix in the sub. This is the raw material and the shaper will exaggerate every part of it, good and bad.'],
+    ['Warp, both directions','Sweep into the negative range, listen, then sweep positive. The warping is bi-directional and skews the waveform differently on each side of zero – these are two distinct sounds rather than two ends of one continuum. Pick a side deliberately.'],
+    ['Audition the shaper modes','Thirteen of them, and they differ enormously: Saturator and Overdrive add weight, Diode Clipper and Asymmetric add edge, Fuzz destroys, Bitcrush and Redux degrade digitally. Cycle through them quickly at a fixed pre-gain before choosing.'],
+    ['Pre-gain','A tone control, not a level control – it sets how hard the waveform hits the shaper, so it changes character rather than loudness. Raise it until it is clearly doing something, back off slightly, then compensate at the output volume.'],
+    ['Filter routing, before or after','Filtering before the shaper means you are distorting a filtered signal; filtering after means you are filtering the distortion. These sound materially different. Try both and decide rather than accepting the default.'],
+    ['Amp envelope','Short and sharp for stabs and basses, longer for damaged pads. The shaper tends to compress dynamics, so envelopes need to be more extreme here than elsewhere.'],
+    ['Envelope to Warp','A short envelope into Warp collapses the harmonic content across the decay, which is what makes a stab feel struck rather than merely triggered.'],
+    ['Aftertouch, which is the point','Route polyphonic aftertouch to pre-gain or Warp. Pressing into a held note then dirties it under your fingers. This is the reason to reach for DIRT rather than a distortion plugin on a cleaner engine.']
+  ],
+  character:'Brought over from Play+. A morphable oscillator blending five base waves plus a darker sub, then <b>bi-directional warping</b>, then a waveshaper with thirteen modes. Flexible filter routing and gain staging around it. Built to sound damaged on purpose.',
+  recipes:[
+    {name:'Warped bass', goal:'Weight and grit from one part', steps:[
+      'Blend the oscillator toward <b>saw or narrow pulse</b>. Bring the <b>sub mix</b> up – it is deliberately darker than the main oscillator.',
+      'Set <b>Warp negative</b>, listen, then set it <b>positive</b> and listen again. The two directions skew the waveform in different ways – these are two different sounds, not two ends of one continuum.',
+      'Envelope → Warp, shallow, short decay. The note bites and then settles.',
+      '<b>Saturator</b> shaper, pre-gain moderate. Compensate with output volume, not by backing off the pre-gain.'
+    ]},
+    {name:'Lo-fi keys', goal:'Degradation you control with your fingers', steps:[
+      'Sine and triangle blend, sub low.',
+      '<b>Redux</b> or <b>Bitcrush+</b> as the shaper.',
+      'Set <b>pre-gain low</b> so the shaper is barely engaged at rest.',
+      'Route <b>aftertouch → pre-gain</b>. Now pressing into a held note dirties it. This is the most expressive thing in the engine and the reason to use it over a plugin.',
+      'Short plate reverb. Long tails and bitcrushing fight each other.'
+    ]},
+    {name:'Techno stab', goal:'A single hit that carries a whole track', steps:[
+      '<b>Diode Clipper</b> or <b>Fuzz</b>. Square-weighted oscillator blend.',
+      'Amp decay short – <b>200–350ms</b>.',
+      'Envelope → Warp at a <b>high</b> amount. The harmonic content collapses across the decay, which is what makes a stab feel like it has been hit.',
+      'Filter placed after the shaper so you are filtering the distortion rather than distorting a filtered signal. Check both routings – they sound very different.',
+      'Macro on pre-gain plus cutoff for live build-ups.'
+    ]}
+  ],
+  params:[
+    ['Oscillator blend','Morphs between five base waves: sine, triangle, saw, square, narrow pulse.'],
+    ['Sub mix','A slightly darker sub oscillator. Mixed in rather than switched.'],
+    ['Warp','Bi-directional. Positive and negative values skew the waveform in two distinct ways.'],
+    ['Shaper','Thirteen modes: Saturator, Overdrive, Diode Clipper, Asymmetric, Sin, Sin+, Fuzz, Bitcrush, Bitcrush+, Rectifier, Redux, Redux+, Bit+Redux.'],
+    ['Pre-gain','How hard the signal hits the shaper. A tone control, not a level control.'],
+    ['Filter routing','Filter can sit before or after the shaper. Materially different results.']
+  ],
+  mod:{fixed:false, slots:6, count:null,
+    src:['Envelopes','LFOs','Aftertouch'],
+    destGroups:[['Osc','Blend · Sub Mix'],['Shape','Warp (bi-directional) · Pre-gain'],['Out','Filter Cutoff · Volume']],
+    caveat:'Slot count and destination list not yet confirmed against a published matrix overview – verify on the device.'},
+  watch:'<p><b>Pre-gain is a tone control.</b> It sets how hard the waveform hits the shaper, so changing it changes the character, not just the level. Compensate at the output.</p><p><b>Warp is not symmetrical.</b> Sweeping it through zero passes through two genuinely different distortion behaviours. Worth exploring both halves before choosing.</p><p><b>Aftertouch is the point.</b> Polyphonic aftertouch into pre-gain or warp is what makes this engine expressive rather than just loud.</p>'
+}
+];
+
+const MIDI = {
+  id:'MIDI', name:'MIDI CC', kind:'Shared controls · channels · sequencing traps', colour:'#9AA3B2',
+  html:`
+<div class="watch" style="margin-bottom:22px;"><p><b>The one thing to understand before you automate anything.</b> CC20 to CC31 are <b>reused by every engine for different parameters</b>. CC22 is Sub mix on ACD, Shape 1 on VAP, Position 1 on WAVS and Air level on PMD.</p><p>Change the engine on a part and your existing automation lane is now controlling something else entirely. Engine-specific numbers are listed in each engine's own section; the controls below are the ones that stay put.</p></div>
+
+<h4>Channels</h4>
+<p>Each of the three parts listens on its own MIDI channel, with separate settings for the DIN jack and USB. Part 1 defaults to channel 1 and so on. Set these per part in the scene rather than assuming the defaults survived.</p>
+
+<h4>Filter</h4>
+<div class="ccgrid">
+<div class="ccrow"><span class="ccnum">CC74</span><span class="ccname">Cutoff</span></div>
+<div class="ccrow"><span class="ccnum">CC71</span><span class="ccname">Resonance</span></div>
+<div class="ccrow"><span class="ccnum">CC77</span><span class="ccname">Envelope amount</span><span class="ccbi">&plusmn;</span></div>
+<div class="ccrow"><span class="ccnum">CC78</span><span class="ccname">Filter LFO &mdash; ACD and FAT only</span><span class="ccbi">&plusmn;</span></div>
+</div>
+<p class="cclegend">All engines except PMD.</p>
+
+<h4>Amplifier envelope</h4>
+<div class="ccgrid">
+<div class="ccrow"><span class="ccnum">CC75</span><span class="ccname">Attack</span></div>
+<div class="ccrow"><span class="ccnum">CC72</span><span class="ccname">Decay</span></div>
+<div class="ccrow"><span class="ccnum">CC76</span><span class="ccname">Sustain</span></div>
+<div class="ccrow"><span class="ccnum">CC73</span><span class="ccname">Release</span></div>
+</div>
+<p class="cclegend">All engines except PMD, where these four numbers drive the exciter envelope instead.</p>
+
+<h4>Filter envelope</h4>
+<div class="ccgrid">
+<div class="ccrow"><span class="ccnum">CC80</span><span class="ccname">Attack</span></div>
+<div class="ccrow"><span class="ccnum">CC81</span><span class="ccname">Decay</span></div>
+<div class="ccrow"><span class="ccnum">CC82</span><span class="ccname">Sustain</span></div>
+<div class="ccrow"><span class="ccnum">CC83</span><span class="ccname">Release</span></div>
+</div>
+<p class="cclegend">All engines except PMD.</p>
+
+<h4>Auxiliary envelope</h4>
+<div class="ccgrid">
+<div class="ccrow"><span class="ccnum">CC46</span><span class="ccname">Attack</span></div>
+<div class="ccrow"><span class="ccnum">CC47</span><span class="ccname">Decay</span></div>
+<div class="ccrow"><span class="ccnum">CC48</span><span class="ccname">Sustain</span></div>
+<div class="ccrow"><span class="ccnum">CC49</span><span class="ccname">Release</span></div>
+</div>
+<p class="cclegend">All engines except ACD and FAT, which have no Aux envelope.</p>
+
+<h4>LFO</h4>
+<div class="ccgrid">
+<div class="ccrow"><span class="ccnum">CC54</span><span class="ccname">Frequency &mdash; ACD and FAT only</span></div>
+</div>
+<p class="cclegend">The matrix-equipped engines expose no LFO CCs. Their LFOs are set inside the patch.</p>
+
+<h4>Traps worth knowing</h4>
+<ul>
+<li><b>Centred parameters sit at 64, not 0.</b> Anything marked ± in the engine sections is bipolar – sending 0 is full negative, not neutral. A default-zero automation lane will hard-swing these.</li>
+<li><b>PMD is a separate world.</b> It is excluded from the shared filter and amplifier envelope blocks, and it reuses CC71 and CC74 for Damping and Brightness. On PMD, CC74 is not cutoff.</li>
+<li><b>The mixer is not reachable.</b> Part volume, pan and effect send levels have no documented CC, and this is an open feature request rather than an oversight in the documentation.</li>
+<li><b>Macros are not reachable either.</b> Combo knobs are a hands-on control, not an automation target. Between this and the mixer gap, everything you can automate externally lives inside the synth engines.</li>
+<li><b>DWA and DIRT are not in the published dataset.</b> The shared controls above should still apply. Map the engine-specific parameters with MIDI learn and record what you find in the notes field of those sections.</li>
+<li><b>Program Change Mapping</b> lives in Scene Settings and lets an external sequencer switch between eight assigned presets. It is the cleanest way to get timbral changes from a DAW given how little else is reachable.</li>
+</ul>
+
+<h4>Ready-made instrument definitions</h4>
+<p>The dataset behind this section is published by midi.guide as an open CSV, and exports as instrument definitions for Squarp Hapax and Pyramid, Synthstrom Deluge, OXI One and the Novation Launch Control XL 3. If you sequence from any of those, download the definition rather than mapping by hand.</p>
+<p class="cclegend">CC data from the midi.guide open database (pencilresearch/midi), CC BY-SA 4.0. Last revised April 2026 – check for updates as DWA and DIRT get added.</p>
+`};
+
+const SAVE = {
+  id:'SAVE', name:'Saving &amp; files', kind:'Scenes · patches · SD card · backup', colour:'#9AA3B2',
+  html:`
+<div class="watch" style="margin-bottom:22px;"><p><b>Two rules that prevent almost every save accident.</b></p><p>1. <b>Scroll to the destination slot before you press anything.</b> The highlighted slot is where the save lands.</p><p>2. <b>Hold Shift so Save becomes Save As.</b> Plain Save overwrites the highlighted slot, and there is no confirmation prompt when it does.</p></div>
+
+<h4>Save versus Save As</h4>
+<p>Holding Shift changes the Save button to Save As, on both the Scene page and the Engine and Preset list. The distinction is the whole workflow:</p>
+<ul>
+<li><b>Save</b> writes over whatever is currently highlighted. Silently. This is the one that loses work.</li>
+<li><b>Save As</b> opens the naming keyboard and creates a new entry, leaving the existing one intact.</li>
+<li><b>The highlighted slot decides the destination.</b> Scroll to the pad slot you want – <code>P01</code> to <code>P60</code> – before saving. For the numbered non-pad slots below P60 the scroll position is ignored, because that list sorts alphabetically and the name determines where it lands.</li>
+<li>Use <b>Auto Name</b> if you cannot face the on-grid QWERTY keyboard, then rename later.</li>
+</ul>
+
+<h4>Why patches seem not to save at all</h4>
+<p>Scenes and synth patches behave differently, and the difference is undocumented enough to catch nearly everyone.</p>
+<ul>
+<li><b>Scenes warn you. Patches do not.</b> Pressing INIT on a modified scene prompts you with "do you want to save the current scene?". There is no equivalent prompt for synth presets – an unsaved patch simply disappears.</li>
+<li><b>Scrolling the preset list destroys unsaved work.</b> If you INIT a preset, edit it, then open the engine or preset list and scroll, previewing another sound reverts your patch to init. Save before you scroll, every time, even if the patch is half finished.</li>
+<li><b>Practical habit:</b> the moment a patch sounds like anything at all, Shift + Save As it under a working name. Refine and re-save afterwards. The cost of an extra file is nothing; the cost of losing an hour is not.</li>
+</ul>
+
+<h4>Your "lost" scenes are probably still there</h4>
+<p>Save As into a <code>P##</code> pad slot does not delete the previous occupant – it displaces it down into the numbered non-pad list. So a scene that appears to have vanished from its pad is usually sitting below P60, sorted alphabetically by name.</p>
+<p>Scroll past the pad slots and look for it before assuming the worst. This behaviour also means the pad grid is a <b>shortlist</b> rather than the full library: the SD card holds up to a thousand scenes, but only sixty are reachable from the pads at any time.</p>
+
+<h4>Scene or patch – what lives where</h4>
+<table>
+<thead><tr><th>Saved as</th><th>Contains</th></tr></thead>
+<tbody>
+<tr><td>Scene</td><td>Everything: all three engine patches and their current parameter values, the mixer, effect settings and sends, macros, arps and sequences, grid configuration and scene settings. Effectively a snapshot of the whole instrument.</td></tr>
+<tr><td>Patch / preset</td><td>One engine's sound only. Portable between scenes.</td></tr>
+</tbody>
+</table>
+<div class="watch" style="margin-top:14px;"><p><b>The consequence that catches people.</b> If you load a patch into a scene, tweak it, and then save only the scene, the source patch file on the card is unchanged. That sound now exists in that one scene and nowhere else.</p><p>If you want a sound to be reusable, <b>save it as a patch separately</b> – then save the scene. Two saves, not one.</p></div>
+
+<h4>SD card structure</h4>
+<p>The card is plainly organised, and editing it on a computer is often faster than doing anything on the device. Settings menu → USB Mass Storage puts the Synth and its card on your desktop as an external drive.</p>
+<table>
+<thead><tr><th>Folder</th><th>Contents</th></tr></thead>
+<tbody>
+<tr><td>/Scenes</td><td>Scene files. Drop downloaded scene packs straight in here.</td></tr>
+<tr><td>/patches</td><td>Subfoldered per engine. Third-party patches go into the folder matching their engine.</td></tr>
+<tr><td>/samples</td><td>Subfoldered per engine – GRAIN and DWA material lives here.</td></tr>
+<tr><td>/firmware</td><td>Keep a couple of known-good <code>.psf</code> releases here as a fallback.</td></tr>
+</tbody>
+</table>
+<p>Downloaded packs usually need manual placement: samples into the matching samples subfolder, patches into the matching patches subfolder, scenes into Scenes. A scene will load its own patches automatically once the files are in the right places, so if a downloaded scene sounds wrong or silent, a missing sample is the first thing to check.</p>
+
+<h4>Backup and transfer</h4>
+<ul>
+<li><b>Before every firmware update, save your current scene.</b> This is Polyend's own instruction and the most common cause of avoidable loss.</li>
+<li><b>Copy the whole card to your computer periodically.</b> Mass storage mode makes this a drag and drop, and it is the only real backup you have.</li>
+<li><b>ACD, FAT, VAP and WTFM patches are shareable</b> with Tracker+, Tracker Mini and Play+. Those four engines exist across the Plus range, so patches move between devices.</li>
+<li>Scene Settings includes <b>Program Change Mapping</b>, which lets an external sequencer switch between eight assigned presets – worth setting up if you drive the Synth from a DAW.</li>
+</ul>
+
+<h4>A working routine</h4>
+<ul>
+<li><b>01</b> · Start a new sound: INIT the scene, answer the save prompt for whatever you were working on.</li>
+<li><b>02</b> · Build the patch. Shift + Save As it as soon as it has an identity, before scrolling any list.</li>
+<li><b>03</b> · Build the other parts, saving each patch separately as you go.</li>
+<li><b>04</b> · Set mixer, sends and macros.</li>
+<li><b>05</b> · Scroll to the destination pad slot on the Scene page.</li>
+<li><b>06</b> · Shift + Save As, name, confirm.</li>
+<li><b>07</b> · Reserve plain Save for genuine revisions to a scene you intend to replace.</li>
+</ul>
+`};
+
+const FX = {
+  id:'FX', name:'Effects &amp; mixer', kind:'Sends · MOD · delay · reverb · gain staging', colour:'#9AA3B2',
+  html:`
+<div class="watch" style="margin-bottom:22px;"><p><b>Read this first.</b> The three parts feed a <b>single mixer</b> with level, pan and three sends. The effects are shared busses: the effect settings themselves are global to the scene, and only the send amount is set per part. The reverb you dial in for your pad is the same reverb your bass gets.</p><p>The consequence is that effects on this box are a <b>scene-level decision, not a patch-level one</b>. If you build part 1 around a huge Warp reverb, you have already constrained parts 2 and 3.</p></div>
+
+<h4>Are effects the last thing you add?</h4>
+<p>Mostly yes, with one real exception.</p>
+<ul>
+<li><b>Judge every patch dry.</b> If it only works wet, it is not finished. Reverb flatters weak sound design more effectively than almost anything else, which is exactly why it should not be present while you are making decisions.</li>
+<li><b>The exception is when the space is the instrument.</b> Granular clouds, long DWA drones, PMD with a slow resonator tail – for these the dry signal is not the thing you are making, and designing them without reverb means designing the wrong object. Turn it on early, but check dry occasionally to make sure the patch underneath still has substance.</li>
+<li><b>Order of operations for a scene:</b> all three patches working dry → mixer levels and pan → sends → effect parameters → back to levels, because effects add level and you will have moved your gain staging.</li>
+</ul>
+
+<h4>Mixer discipline comes before effects</h4>
+<ul>
+<li><b>Clipping is the most common problem on this synth.</b> Three engines pushing at once will overload the mixer output, and it only becomes obvious at higher volumes – so it tends to be discovered on stage rather than at the desk. Set levels conservatively and leave headroom.</li>
+<li><b>Pan before you reach for reverb.</b> Width from panning costs nothing. Width from reverb costs clarity and eats headroom.</li>
+<li><b>Level, pan, send – in that order, per part.</b> Setting a send before the level is set means doing it twice.</li>
+<li><b>Expect to spend real time on levels for every scene.</b> It is the least interesting part of building a scene and the thing that determines whether it survives a live set.</li>
+<li>Since firmware 1.2 the effects only consume CPU when actually in use, and the sends no longer overdrive at high settings.</li>
+</ul>
+
+<h4>MOD</h4>
+<p>A single continuum running from slow, smooth chorus through phaser to wild feedback flanging.</p>
+<ul>
+<li><b>Send only one part of a layer.</b> This is the most valuable thing MOD does here. Modulating one element of a three-part layer makes the movement sound internal to the instrument rather than applied over the top of it – which is the difference between a synth that moves and a synth with a chorus pedal on it.</li>
+<li><b>It is the rescue for ACD and FAT.</b> Those two engines have no modulation matrix, so a slow chorus from the send is often the only source of width and movement available to them.</li>
+<li><b>Slow and shallow for texture, fast and deep for effect.</b> There is very little useful middle ground – pick which one you are doing.</li>
+<li>The chorus end of the range is the strongest part of this effect. The flanging end is fun but rarely subtle.</li>
+</ul>
+
+<h4>Delay</h4>
+<p>A double delay engine with five models, and two lines that can be tempo-synced together or set independently.</p>
+<ul>
+<li><b>Two lines at different divisions</b> is the most musical setting and the reason this is a double engine. A dotted eighth against a quarter gives you rhythmic counterpoint from one send.</li>
+<li><b>Unsynced, very short delay times turn it into a resonator.</b> Below roughly <code>50ms</code> you stop hearing repeats and start hearing comb filtering and pitch. This is a synthesis tool rather than a time effect, and it is the most underused thing in the effects section.</li>
+<li><b>Low feedback plus a short synced division adds size without audible repeats.</b> Use it where you might otherwise reach for more reverb – it costs far less clarity.</li>
+<li><b>Keep the bass part out of it.</b> Delay on a low-frequency anchor muddies everything above it. Send the lead or the pad instead.</li>
+</ul>
+
+<h4>Reverb</h4>
+<p>Three modes: <b>Natural</b> for realistic space, <b>Plate</b> for metallic reflections, <b>Warp</b> for twisted rooms and stranger ambience.</p>
+<ul>
+<li><b>Early reflection spacing is the underused control.</b> It sets the perceived size of the space far more convincingly than tail length does, and it thickens or thins the sound. Typical usable range is around <code>50–80</code> – worth experimenting outside it.</li>
+<li><b>Darken the reverb with the brightness shelf.</b> A bright reverb competes with the dry signal for the same frequency space. Pulling the top off it is what makes it sit behind the patch rather than in front of it.</li>
+<li><b>Match the mode to the engine.</b> Plate suits percussive and metallic sources – WTFM bells, DIRT stabs. Natural suits PMD, where a believable space completes the physical model rather than decorating it. Warp suits GRAIN and DWA, where you are building a place rather than a note.</li>
+<li><b>Warp on a low send is a cheap extra layer.</b> If you want atmosphere but have run out of polyphony, this is the substitute.</li>
+<li>Tail length is the control everyone reaches for first and it is usually the least important of the four.</li>
+</ul>
+
+<h4>Send strategy across three parts</h4>
+<ul>
+<li><b>Send asymmetrically.</b> Wetting all three parts equally collapses exactly the depth that layering gave you. If everything is equally distant, nothing is.</li>
+<li><b>The part carrying the attack stays driest.</b> The part carrying the tail gets the most. This mirrors how a real instrument occupies a room – the transient reaches you directly, the sustain arrives via the walls.</li>
+<li><b>The bass part gets little or nothing.</b> It is the anchor; anchors do not float.</li>
+<li><b>If two parts genuinely need different reverbs, you cannot have it.</b> Decide which part the reverb is for, and give the other one delay instead. This constraint is the single biggest practical difference between the Synth and a DAW.</li>
+</ul>
+
+<h4>Practical notes</h4>
+<ul>
+<li><b>Initialise before designing.</b> Select the effect, then <code>Shift + Preset</code> and choose Init. The factory effect presets vary widely and starting from one you have not examined makes it hard to know what you actually changed.</li>
+<li><b>Sends are saved in the scene</b>, alongside everything else. Build scenes as complete mixes rather than as collections of sounds.</li>
+<li><b>The modulation matrix and aftertouch reach the synth engines only</b> – not the mixer, not the effects. You cannot route an LFO to a send amount or an envelope to reverb size. Any hands-on movement in the effects has to come from the macros or from your fingers.</li>
+<li>Because of that constraint, a macro assigned to send amounts across parts is one of the most valuable macros you can build for live use.</li>
+</ul>
+`};
+
+const CROSS = {
+  id:'CROSS', name:'Cross-engine', kind:'Layering · macros · effects · discipline', colour:'#9AA3B2',
+  html:`
+<h4>The universal build order</h4>
+<p>Every engine section here has its own sequence, but they are all variations on this. When an engine is unfamiliar, fall back to it.</p>
+<ul>
+<li><b>01 · Init and listen.</b> One oscillator, filter open, envelopes fast, no modulation. Hear the raw source before you decide anything about it. Most bad patches are good decisions applied to a source that was wrong from the start.</li>
+<li><b>02 · Find the engine's character control.</b> Each engine has one parameter that defines it – Fatness on FAT, Position on PMD, XMod on PHZ, Warp on DIRT, Size and Density on GRAIN. Sweep it by hand, fully, before anything else. You cannot design with a control whose range you have not heard.</li>
+<li><b>03 · Amp envelope.</b> This decides what kind of instrument it is, and it is nearly impossible to change your mind later without rebuilding. Attack under <code>5ms</code> is plucked, <code>20–80ms</code> is bowed or blown, longer is a pad.</li>
+<li><b>04 · Filter and filter envelope.</b> Set the filter envelope shorter than the amp envelope. Acoustic sounds lose brightness before they lose volume, and reproducing that is the cheapest realism available.</li>
+<li><b>05 · Second oscillator or layer.</b> Only now. Width, detune and harmonic complexity are refinements of a working sound, not substitutes for one.</li>
+<li><b>06 · Modulation.</b> Two routings before you consider a third: something slow and free-running for drift, something envelope-driven for articulation. Set each until you clearly hear it, then halve it twice.</li>
+<li><b>07 · Effects.</b> Reverb and delay place the sound somewhere. They do not fix it. Judge the patch dry first – if it only works wet, go back to step 02. The exception is sounds where the space <i>is</i> the instrument, such as granular clouds and long drones, which should be designed with the reverb on from early.</li>
+<li><b>08 · Macros.</b> Decide how you will play it. This is the step most people skip, and it is the difference between a sound and an instrument.</li>
+<li><b>09 · Subtract.</b> Turn each modulation off in turn. If removing it does not make the patch worse, delete it.</li>
+</ul>
+
+<h4>What each kind of parameter actually buys you</h4>
+<ul>
+<li><b>Oscillator controls</b> set the harmonic raw material. Everything downstream can only remove or distort what you choose here.</li>
+<li><b>Filter cutoff</b> sets perceived brightness and, indirectly, perceived distance. A closed filter reads as further away.</li>
+<li><b>Resonance</b> sets character rather than brightness. It emphasises one region so strongly that it starts to sound like a formant or a vowel.</li>
+<li><b>Amp envelope</b> sets instrument category. This is the single most identity-defining control on any synth.</li>
+<li><b>Filter envelope</b> sets articulation – whether a note feels struck, bowed, or faded in.</li>
+<li><b>Slow LFOs</b> set liveliness across a passage. Below roughly <code>0.2 Hz</code> they stop being audible as modulation and become the reason the patch does not feel looped.</li>
+<li><b>Fast LFOs</b> set texture rather than movement – vibrato, tremolo, or at audio rates, timbre.</li>
+<li><b>Envelope-to-timbre routings</b> set realism. Almost every acoustic instrument is brighter and more complex at the attack than at the sustain.</li>
+<li><b>Velocity and aftertouch</b> set expression, which is where most of the perceived sophistication of a patch actually comes from.</li>
+</ul>
+
+<h4>The three parts as one instrument</h4>
+<p>The most useful thing on this box is not any single engine. It is that three of them play the same note at once, and eight voices are shared between them.</p>
+<ul>
+<li><b>Assign by timescale, not by role.</b> PMD or DIRT for the first 40ms, VAP or FAT for the body, GRAIN or DWA for the tail with a slow attack. Nobody hears three synths – they hear one complex instrument.</li>
+<li><b>Detune each part by a few cents</b> and pan them apart. This is what separates a layer from a doubling.</li>
+<li><b>Offset the envelopes deliberately.</b> If all three amp envelopes have the same attack, you have made one louder sound rather than one richer one.</li>
+<li><b>Polyphony is a budget.</b> Eight voices total. A three-part layer costs you eight-note chords. Consider two parts and better modulation.</li>
+</ul>
+
+<h4>Macros and combo knobs</h4>
+<p>Three encoders, each controlling up to five or six parameters, and they can be set to act on one engine or all three simultaneously.</p>
+<ul>
+<li><b>Assign in opposing directions.</b> As cutoff opens, reduce resonance and pull back the reverb send. A macro that moves everything the same way is only useful at one point in its travel; a macro with internal tension stays musical across the whole range.</li>
+<li><b>On ACD and FAT the macros are the only routing you have.</b> Those two engines have no modulation matrix, so macros carry all the expression.</li>
+<li><b>Name them for what they do</b>, not what they control. "Open" is more useful mid-set than "Cutoff+Res+Send".</li>
+<li>Note that macros are not accessible over MIDI – they are a hands-on control, not an automation target.</li>
+</ul>
+
+<h4>Effects</h4>
+<p>Three shared effect busses – MOD, delay and reverb – fed by a per-part send from a single mixer. Because the effect settings are global to the scene and only the send amount is per part, they behave more like a studio patchbay than like plugins on a channel. Full detail in the <b>Effects and mixer</b> section.</p>
+
+<h4>Expression is where sophistication actually lives</h4>
+<ul>
+<li><b>Polyphonic aftertouch</b> is per note. Route it to something timbral – warp, FM index, brightness, filter – rather than volume.</li>
+<li><b>Velocity to filter envelope amount</b>, not just to level. Harder notes should be brighter, not merely louder.</li>
+<li>Most of what makes a patch sound expensive is that no two notes are identical. That is a playing property, not a patch property.</li>
+</ul>
+
+<h4>Modulation discipline</h4>
+<ul>
+<li><b>Halve it twice.</b> Set the amount until you clearly hear it, then halve it, then halve it again. If a listener can name what is moving, it is usually too deep.</li>
+<li><b>Desync something.</b> If every LFO is tempo-synced, the patch is fully predictable within a bar. One free-running LFO at an unrelated rate fixes this.</li>
+<li><b>Stack two sources on one destination.</b> An LFO and an envelope on the same cutoff means the filter behaves differently at onset than at sustain. This is the single highest-value use of the six slots.</li>
+<li><b>Use negative amounts.</b> Bipolar routing is half the matrix and most people never use it. Same source, opposite signs, two destinations is the counter-phase trick that appears in half the recipes here.</li>
+<li><b>Subtract at the end.</b> Turn each modulation off in turn. If removing it does not make the patch worse, delete it. This finds the load-bearing routings and stops the mud.</li>
+</ul>
+
+<h4>Scenes and Quickselect</h4>
+<p>A Scene stores everything – all three engines, their patches, macros, effects, sequences and settings. Firmware 2.0 added <b>Quickselect</b>, which loads assignable scenes straight from the grid pads. For live use, build scenes as song sections rather than as sounds.</p>
+`};
+
+const MAP = {
+  id:'MAP', name:'Mod matrix map', kind:'Slots, sources and destinations at a glance', colour:'#9AA3B2',
+  html:`
+<p style="color:var(--ink-dim);margin:0 0 18px;">Slot counts and destination totals per engine. Sources are the same across every matrix-equipped engine: three envelopes and two LFOs. Compiled from a community-built overview – verify against your firmware.</p>
+<table class="maptable">
+<thead><tr><th>Engine</th><th>Slots</th><th>Dest.</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>ACD</td><td>–</td><td>–</td><td>Fixed routings only: LFO to pitch, pulse width and cutoff; envelope to pulse width.</td></tr>
+<tr><td>FAT</td><td>–</td><td>–</td><td>Fixed routings only: LFO to Fatness and cutoff, sharing one LFO.</td></tr>
+<tr><td>VAP</td><td>6</td><td>14</td><td>Full matrix. The best engine to learn routing on.</td></tr>
+<tr><td>WAVS</td><td>6</td><td>14</td><td>Position and Warp on both oscillators – the richest destination set for movement.</td></tr>
+<tr><td>WTFM</td><td>6</td><td>14</td><td>Feedback 1→2 is the destination worth spending a slot on.</td></tr>
+<tr><td>PHZ</td><td>6</td><td>15</td><td>Aux envelope and both LFOs are not pre-patched. Route them first.</td></tr>
+<tr><td>PMD</td><td>3</td><td>11</td><td>Only two sources available – Aux envelope and one LFO.</td></tr>
+<tr><td>GRAIN</td><td>6</td><td>11</td><td>Grain Position, Size, Shape and Density. Needs less modulation than it looks like it does.</td></tr>
+<tr><td>DWA</td><td>6</td><td>15</td><td>Loop start, loop width, direction and feedback per layer.</td></tr>
+<tr><td>DIRT</td><td>6</td><td>–</td><td>Recent addition. Warp and pre-gain are the destinations that matter; confirm the full list on device.</td></tr>
+</tbody>
+</table>
+<h4 style="font-family:var(--display);font-variation-settings:'wdth' 110,'wght' 700;font-size:16px;text-transform:uppercase;margin:28px 0 7px;">Sources, everywhere</h4>
+<p style="color:var(--ink-dim);margin:0 0 8px;font-size:14.5px;">Env Amp · Env Filter · Env Aux · LFO 1 · LFO 2. There is no random or sample-and-hold source, which is why the two-free-LFOs-at-unrelated-rates trick does so much work across this guide.</p>
+<div class="watch" style="margin-top:16px;"><p><b>Reported bug.</b> Mod slots targeting envelope destinations – Env Amp S, Env Filter S, Env Filter D, Env Aux S – were reported as having no effect on VAP, WAVS and DWA, and probably others. Test before relying on them.</p></div>
+`};
+
+const ALL = [...ENGINES, FX, MIDI, SAVE, CROSS, MAP];
+let current = 'VAP';
+let notes = {};
+let saveTimer = null;
+
+/* ---------- storage ---------- */
+const KEY = 'polyend-guide-notes';
+const memFallback = {};
+
+/* Uses the artifact storage API when running inside Claude, and
+   localStorage when self-hosted. Falls back to memory if neither works. */
+const store = {
+  async read(){
+    if(typeof window.storage !== 'undefined'){
+      const r = await window.storage.get(KEY);
+      return r && r.value ? r.value : null;
+    }
+    return window.localStorage.getItem(KEY);
+  },
+  async write(v){
+    if(typeof window.storage !== 'undefined'){
+      await window.storage.set(KEY, v);
+    }else{
+      window.localStorage.setItem(KEY, v);
+    }
+  }
+};
+
+async function loadNotes(){
+  try{
+    const raw = await store.read();
+    if(raw) notes = JSON.parse(raw);
+  }catch(e){
+    notes = memFallback.notes || {};
+  }
+}
+async function saveNotes(){
+  memFallback.notes = notes;
+  try{
+    await store.write(JSON.stringify(notes));
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+/* Export and import, so notes survive a cache clear or move between devices. */
+function exportNotes(){
+  const blob = new Blob([JSON.stringify(notes,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'polyend-guide-notes.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function importNotes(){
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'application/json';
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0];
+    if(!f) return;
+    const rd = new FileReader();
+    rd.onload = async () => {
+      try{
+        const incoming = JSON.parse(rd.result);
+        Object.keys(incoming).forEach(k => {
+          if(!incoming[k]) return;
+          notes[k] = notes[k] ? notes[k] + '\n\n' + incoming[k] : incoming[k];
+        });
+        await saveNotes();
+        render();
+      }catch(e){
+        alert('That file could not be read as notes.');
+      }
+    };
+    rd.readAsText(f);
+  };
+  inp.click();
+}
+
+/* ---------- nav ---------- */
+function buildNav(){
+  const g1 = document.getElementById('padgrid');
+  const g2 = document.getElementById('padgrid2');
+  ENGINES.forEach(e=>{
+    const b = document.createElement('button');
+    b.className = 'pad';
+    b.style.setProperty('--pc', e.colour);
+    b.dataset.id = e.id;
+    b.innerHTML = e.name + '<span class="sub">' + e.kind.split('·')[0].trim().slice(0,10) + '</span>';
+    b.onclick = ()=>select(e.id);
+    g1.appendChild(b);
+  });
+  [FX,MIDI,SAVE,CROSS,MAP].forEach(e=>{
+    const b = document.createElement('button');
+    b.className = 'pad';
+    b.style.setProperty('--pc', e.colour);
+    b.dataset.id = e.id;
+    b.innerHTML = e.name;
+    b.onclick = ()=>select(e.id);
+    g2.appendChild(b);
+  });
+}
+
+function select(id){
+  current = id;
+  document.querySelectorAll('.pad').forEach(p=>p.classList.toggle('on', p.dataset.id===id));
+  render();
+  window.scrollTo({top:document.querySelector('main').offsetTop - 12, behavior:'smooth'});
+}
+
+/* ---------- render ---------- */
+function render(){
+  const e = ALL.find(x=>x.id===current);
+  document.documentElement.style.setProperty('--accent', e.colour);
+  document.documentElement.style.setProperty('--accent-ghost', hexA(e.colour,0.12));
+  const c = document.getElementById('content');
+
+  let html = `<div class="enginehead">
+    <h2>${e.name}</h2>
+    <p class="kind">${e.kind}${e.badge?' · '+e.badge:''}</p>
+    ${e.character?`<p class="character">${e.character}</p>`:''}
+  </div>`;
+
+  if(e.html){
+    html += `<div class="sec prose">${e.html}</div>`;
+    c.innerHTML = html;
+    return;
+  }
+
+  if(e.build){
+    html += `<div class="sec"><div class="sechead"><h3>Build order</h3><span class="count">start here</span></div>`;
+    if(e.first) html += `<p class="firstmove"><span>First move</span>${e.first}</p>`;
+    html += `<div class="build">${e.build.map((b,i)=>
+      `<div class="bstep"><span class="bnum">${String(i+1).padStart(2,'0')}</span><div class="btext"><b>${b[0]}</b>${b[1]}</div></div>`
+    ).join('')}</div></div>`;
+  }
+
+  html += `<div class="sec"><div class="sechead"><h3>Recipes</h3><span class="count">${e.recipes.length} patches</span></div>`;
+  e.recipes.forEach((r,i)=>{
+    html += `<div class="recipe" data-r="${i}">
+      <button class="rtoggle" onclick="toggleRecipe(${i})">
+        <span class="rmark"></span>
+        <span><span class="rname">${r.name}</span><span class="rgoal">${r.goal}</span></span>
+      </button>
+      <div class="rbody"><ol>${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  html += `<div class="sec"><div class="sechead"><h3>Key parameters</h3></div>
+    <table><tbody>${e.params.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td></tr>`).join('')}</tbody></table></div>`;
+
+  html += `<div class="sec"><div class="sechead"><h3>Modulation</h3>${e.mod.fixed?'<span class="count">fixed routing</span>':`<span class="count">${e.mod.slots} slots${e.mod.count?' · '+e.mod.count+' destinations':''}</span>`}</div>`;
+  if(e.mod.fixed){
+    html += `<div class="modcol"><h4>Fixed routings</h4><div class="chips">${e.mod.dest.map(d=>`<span class="chip">${d}</span>`).join('')}</div><div class="slots">${e.mod.note}</div></div>`;
+  }else{
+    html += `<div class="modgrid">
+      <div class="modcol"><h4>Sources</h4><div class="chips">${e.mod.src.map(s=>`<span class="chip">${s}</span>`).join('')}</div>
+        <div class="slots"><b>${e.mod.slots}</b> mod slots available</div></div>
+      <div class="modcol"><h4>Destinations</h4>
+        ${e.mod.destGroups.map(g=>`<div style="margin-bottom:9px;"><span class="chip grp">${g[0]}</span> <span style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);">${g[1]}</span></div>`).join('')}
+        ${e.mod.caveat?`<div class="slots">${e.mod.caveat}</div>`:''}
+      </div></div>`;
+  }
+  html += `</div>`;
+
+  if(e.cc){
+    const n = e.cc.filter(r=>typeof r!=='string').length;
+    html += `<div class="sec"><div class="sechead"><h3>MIDI CC</h3><span class="count">${n} engine parameters</span></div>
+      ${ccBlock(e.cc)}
+      ${e.ccWarn?`<div class="watch" style="margin-top:16px;"><p>${e.ccWarn}</p></div>`:''}
+      <p class="cclegend">± marks a centred parameter – <b style="color:var(--ink-dim);">64</b> is the zero point, not 0. Shared filter and envelope CCs are listed once in the MIDI CC section.</p></div>`;
+  } else if(e.ccNote){
+    html += `<div class="sec"><div class="sechead"><h3>MIDI CC</h3><span class="count">not yet published</span></div>
+      <div class="watch"><p>${e.ccNote}</p></div></div>`;
+  }
+
+  html += `<div class="sec"><div class="sechead"><h3>Watch out</h3></div><div class="watch">${e.watch}</div></div>`;
+
+  html += `<div class="sec"><div class="sechead"><h3>Your notes</h3><span class="count">${e.name}</span></div>
+    <textarea id="notebox" placeholder="Presets that worked, parameter values, samples to try…">${escapeHtml(notes[e.id]||'')}</textarea>
+    <div class="notefoot"><span class="saveflag" id="saveflag">Saved</span><span style="display:flex;gap:6px;"><button onclick="exportNotes()">Export all</button><button onclick="importNotes()">Import</button><button onclick="clearNote()">Clear</button></span></div></div>`;
+
+  c.innerHTML = html;
+  const box = document.getElementById('notebox');
+  if(box) box.addEventListener('input', onNoteInput);
+}
+
+function ccBlock(rows){
+  return `<div class="ccgrid">${rows.map(r =>
+    typeof r === 'string'
+      ? `<div class="ccsub">${r}</div>`
+      : `<div class="ccrow"><span class="ccnum">CC${r[0]}</span><span class="ccname">${r[1]}</span>${r[2]?'<span class="ccbi">&plusmn;</span>':''}</div>`
+  ).join('')}</div>`;
+}
+
+function toggleRecipe(i){
+  const el = document.querySelector(`.recipe[data-r="${i}"]`);
+  if(el) el.classList.toggle('open');
+}
+
+function onNoteInput(ev){
+  notes[current] = ev.target.value;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    const ok = await saveNotes();
+    const f = document.getElementById('saveflag');
+    if(f){
+      f.textContent = ok ? 'Saved' : 'Saved this session only';
+      f.classList.add('show');
+      setTimeout(()=>f.classList.remove('show'), 1600);
+    }
+  }, 600);
+}
+
+function clearNote(){
+  notes[current] = '';
+  const b = document.getElementById('notebox');
+  if(b) b.value = '';
+  saveNotes();
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function hexA(hex,a){
+  const n = parseInt(hex.slice(1),16);
+  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
+}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fine offline or on file:// */ });
+  });
+}
+
+(async function init(){
+  buildNav();
+  await loadNotes();
+  select('VAP');
+})();
+</script>
+</body>
+</html>
